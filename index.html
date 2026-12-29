@@ -2203,7 +2203,7 @@ function dibujar3D(dt){
   c3.ca=Math.cos(c3.a);c3.sa=Math.sin(c3.a);
   const moto=esMoto(vehId);let hc;
   if(piloto){const fwd=capo?(moto?.55:.75):(moto?-.25:-.05),lat=capo||moto?0:-.38;c3.x=tx+Math.cos(ta)*fwd-Math.sin(ta)*lat;c3.y=ty+Math.sin(ta)*fwd+Math.cos(ta)*lat;hc=capo?(moto?1.15:1.2):(moto?1.45:1.12);}
-  else{const gu=estado==='menu'||aPie?0:Math.max(0,grade(clamp(Math.floor(ref),0,N-1)));c3.gu=(c3.gu||0)+(gu-(c3.gu||0))*Math.min(1,dt*2.5);const dist=aPie?PIE_CD:(moto?6.6:7.2)+c3.gu*6;c3.x=tx-c3.ca*dist;c3.y=ty-c3.sa*dist;if(aPie){const ci=nearest(c3.x,c3.y,PIE.idx),cd=(c3.x-X[ci])*NX[ci]+(c3.y-Y[ci])*NY[ci],pi=PIE.idx,pd=(tx-X[pi])*NX[pi]+(ty-Y[pi])*NY[pi],lim=SW+2.2;if(Math.abs(cd)>lim){let t=Math.abs(cd-pd)>.01?(Math.sign(cd)*lim-pd)/(cd-pd):.4;t=Math.max(.4,Math.min(1,t));c3.x=tx+(c3.x-tx)*t;c3.y=ty+(c3.y-ty)*t;}}hc=aPie?PIE_CH:(moto?2.75:2.05)+c3.gu*(dist*1.15+3.5);}
+  else{const gu=estado==='menu'||aPie?0:Math.max(0,grade(clamp(Math.floor(ref),0,N-1)));c3.gu=(c3.gu||0)+(gu-(c3.gu||0))*Math.min(1,dt*2.5);const alto=!aPie&&estado!=='menu'&&CAM_ALTO[vehId]||0,dist=aPie?PIE_CD:(moto?6.6:7.2)+alto*1.6+c3.gu*6;c3.x=tx-c3.ca*dist;c3.y=ty-c3.sa*dist;if(aPie){const ci=nearest(c3.x,c3.y,PIE.idx),cd=(c3.x-X[ci])*NX[ci]+(c3.y-Y[ci])*NY[ci],pi=PIE.idx,pd=(tx-X[pi])*NX[pi]+(ty-Y[pi])*NY[pi],lim=SW+2.2;if(Math.abs(cd)>lim){let t=Math.abs(cd-pd)>.01?(Math.sign(cd)*lim-pd)/(cd-pd):.4;t=Math.max(.4,Math.min(1,t));c3.x=tx+(c3.x-tx)*t;c3.y=ty+(c3.y-ty)*t;}}hc=aPie?PIE_CH:(moto?2.75:2.05)+alto*1.25+c3.gu*(dist*1.15+3.5);}
   if(cae){c3.x=fallCam.x;c3.y=fallCam.y;c3.a=Math.atan2(me.y-c3.y,me.x-c3.x);c3.ca=Math.cos(c3.a);c3.sa=Math.sin(c3.a);hc=0;}
   if(estado==='intro'){const k=clamp((introT-IW)/(INTRO_T-IW),0,1),e=k*k*(3-2*k),ca=Math.cos(me.a),sa=Math.sin(me.a),s=introS;
     let ax=me.x-ca*7+sa*s*6,ay=me.y-sa*7-ca*s*6,lx=me.x+ca*(introF*.45)-sa*s*3,ly=me.y+sa*(introF*.45)+ca*s*3;
@@ -2534,6 +2534,7 @@ function loop(now){
 /* ---------- Menú ---------- */
 const esTactil=matchMedia('(pointer:coarse)').matches||'ontouchstart'in window;
 if(!esTactil)$('ayuda').textContent='Teclado: flechas o W A S D para manejar, espacio para frenar, C para cambiar la cámara, M para cambiar de canción, P para pausa y R para reiniciar.';
+const CAM_ALTO={todoterreno:1};
 const CAMNOM={atras:'De atrás',adentro:'Desde adentro',capo:'En el capó',arriba:'Desde arriba'},CAMHUD={atras:'ATRÁS',adentro:'CABINA',capo:'CAPÓ',arriba:'ARRIBA'};
 const siNo=v=>v?'Sí':'No';
 function opt(id,val,on){const b=$(id);b.querySelector('em').textContent=val;if(on!=null)b.setAttribute('aria-pressed',on);}
@@ -2917,7 +2918,7 @@ $('autoCompleta').onclick=()=>{autoCompleta=!autoCompleta;guardarPrefs();pintarM
 function pintarCompleta(){opt('completa',enCompleta()?'Salir':'Activar');}
 document.addEventListener('fullscreenchange',pintarCompleta);document.addEventListener('webkitfullscreenchange',pintarCompleta);
 let swReg=null;if(/github\.io$/.test(location.hostname)&&'serviceWorker'in navigator){try{navigator.serviceWorker.register('sw.js',{scope:'./',updateViaCache:'none'}).then(r=>{swReg=r;}).catch(()=>{});}catch(e){}}
-const VERSION_NUM='2.10';const VERSION_JUEGO='20261229132559';
+const VERSION_NUM='2.11';const VERSION_JUEGO='20261229133342';
 function buscarVersion(){if(!/github\.io$/.test(location.hostname))return;try{if(swReg)swReg.update().catch(()=>{});}catch(e){}
   fetch('index.html?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/VERSION_JUEGO='([^']+)'/.exec(t);if(m&&m[1]!==VERSION_JUEGO&&m[1]!=='__BUILD__')$('nuevaVer').classList.remove('oculto');}).catch(()=>{});}
 function textoVersion(v){if(/^\d/.test(VERSION_NUM))return 'v'+VERSION_NUM;const m=/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)/.exec(v||'');const vn=/^\d/.test(VERSION_NUM)?'v'+VERSION_NUM+' · ':'';if(!m)return vn+'Versión de prueba';const d=new Date(Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5]));const mes=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][d.getMonth()];let h=d.getHours(),ap=h<12?'a. m.':'p. m.';h=h%12||12;return vn+d.getDate()+' '+mes+' '+d.getFullYear()+' · '+h+':'+String(d.getMinutes()).padStart(2,'0')+' '+ap;}
